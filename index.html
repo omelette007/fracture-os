@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANOMALY CORE</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #111 0%, #000 70%);
+      color: #eafffb;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+      transition: background 0.35s ease;
+    }
+
+    .wrap {
+      width: min(92vw, 700px);
+      padding: 28px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.08);
+      margin-bottom: 18px;
+    }
+
+    .money {
+      font-size: clamp(44px, 10vw, 88px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin: 6px 0 12px;
+    }
+
+    .status {
+      font-size: clamp(18px, 3.4vw, 28px);
+      opacity: 0.92;
+      min-height: 38px;
+      margin-bottom: 10px;
+    }
+
+    .sub {
+      opacity: 0.62;
+      font-size: 14px;
+      margin-bottom: 24px;
+      min-height: 20px;
+    }
+
+    .bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      margin: 18px 0 22px;
+    }
+
+    .fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7c3aed, #00ffd0);
+      transition: width 0.22s linear;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: white;
+      color: #111;
+    }
+
+    .ghost {
+      background: rgba(255,255,255,0.08);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .glitch {
+      animation: glitch 0.12s linear infinite;
+    }
+
+    @keyframes glitch {
+      0%   { transform: translate(0, 0); }
+      20%  { transform: translate(2px, -1px); }
+      40%  { transform: translate(-2px, 2px); }
+      60%  { transform: translate(1px, 2px); }
+      80%  { transform: translate(-1px, -2px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .flash {
+      background: radial-gradient(circle at center, #1c0029 0%, #030303 70%);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="card">
+    <div class="tag">ANOMALY CORE</div>
+    <div class="money" id="money">0.00€</div>
+    <div class="status" id="status">Prêt.</div>
+    <div class="sub" id="sub">Si cette ligne change, le JavaScript fonctionne.</div>
+
+    <div class="bar">
+      <div class="fill" id="fill"></div>
+    </div>
+
+    <div class="row">
+      <button id="startBtn">Lancer l’anomalie</button>
+      <button class="ghost" id="resetBtn">Réinitialiser</button>
+    </div>
+  </div>
+
+  <script>
+    const money = document.getElementById('money');
+    const statusEl = document.getElementById('status');
+    const sub = document.getElementById('sub');
+    const fill = document.getElementById('fill');
+    const card = document.getElementById('card');
+    const body = document.body;
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let value = 0;
+    let step = 0;
+    let timer = null;
+
+    function render() {
+      money.textContent = value.toFixed(2) + '€';
+      fill.style.width = Math.min(value, 100) + '%';
+    }
+
+    function resetAll() {
+      clearInterval(timer);
+      timer = null;
+      value = 0;
+      step = 0;
+      render();
+      statusEl.textContent = 'Prêt.';
+      sub.textContent = 'Si cette ligne change, le JavaScript fonctionne.';
+      card.classList.remove('glitch');
+      body.classList.remove('flash');
+    }
+
+    function startAnomaly() {
+      clearInterval(timer);
+      value = 0;
+      step = 0;
+      render();
+
+      statusEl.textContent = 'Transaction détectée';
+      sub.textContent = 'Connexion au noyau visuel…';
+      body.classList.add('flash');
+
+      timer = setInterval(() => {
+        step += 1;
+        value += (Math.random() * 7) + 1.6;
+        render();
+
+        if (step === 4) {
+          statusEl.textContent = 'Canal non autorisé';
+          sub.textContent = 'Le flux devient instable.';
+        }
+
+        if (step === 8) {
+          card.classList.add('glitch');
+          statusEl.textContent = 'Activité anormale';
+          sub.textContent = 'L’interface réagit seule.';
+        }
+
+        if (step === 12) {
+          statusEl.textContent = 'Extraction en cours';
+          sub.textContent = 'Ne ferme pas cette fenêtre.';
+        }
+
+        if (step === 16) {
+          statusEl.textContent = 'Ne partage pas ça';
+          sub.textContent = 'La simulation a atteint son point critique.';
+        }
+
+        if (value >= 100) {
+          clearInterval(timer);
+          timer = null;
+          value = 100;
+          render();
+          statusEl.textContent = 'Séquence terminée';
+          sub.textContent = 'Si tu vois ça, cette version fonctionne bien.';
+        }
+      }, 220);
+    }
+
+    startBtn.addEventListener('click', startAnomaly);
+    resetBtn.addEventListener('click', resetAll);
+
+    statusEl.textContent = 'Prêt. Le script est chargé.';
+    sub.textContent = 'Appuie sur “Lancer l’anomalie”.';
+  </script>
+</body>
+</html>
